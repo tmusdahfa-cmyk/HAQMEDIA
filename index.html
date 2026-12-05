@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPINJAM — Sistem Peminjaman Ponpes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --primary: #1e3a8a; --primary-hover: #172554; --primary-light: #dbeafe; 
+  --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --text-muted: #64748b; --border: #e2e8f0; 
+  --danger: #ef4444; --danger-light: #fee2e2; --warn: #f59e0b; --warn-light: #fef3c7; --info: #3b82f6; --info-light: #dbeafe;
+  --radius: 16px; --shadow-sm: 0 1px 3px rgba(0,0,0,0.05); --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1); --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+  --bg-image: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), url('bg.png');
+  --header-bg: rgba(255, 255, 255, 0.9); --modal-overlay: rgba(15, 23, 42, 0.6);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+body.dark-mode {
+  --primary: #3b82f6; --primary-hover: #2563eb; --primary-light: rgba(59, 130, 246, 0.15); 
+  --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --text-muted: #94a3b8; --border: #334155; 
+  --danger: #ef4444; --danger-light: rgba(239, 68, 68, 0.15); --warn: #f59e0b; --warn-light: rgba(245, 158, 11, 0.15); --info: #3b82f6; --info-light: rgba(59, 130, 246, 0.15);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3); --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4); --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+  --bg-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url('bg.png');
+  --header-bg: rgba(15, 23, 42, 0.9); --modal-overlay: rgba(0, 0, 0, 0.8);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans', sans-serif;}
+body{background-image: var(--bg-image);background-size: cover;background-position: center;background-attachment: fixed;background-repeat: no-repeat;background-color: var(--bg);color: var(--text);line-height:1.6;font-size:15px;transition: background-color 0.4s ease, color 0.4s ease;}
+
+header{background:var(--header-bg);backdrop-filter:blur(10px);position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm);padding:16px 0;}
+.header-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;color:var(--text);}
+.brand img{height: 36px; width: auto; object-fit: contain;}
+.status-badge{font-size:13px;font-weight:600;padding:6px 12px;border-radius:50px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;gap:6px;}
+.status-badge.offline{background:var(--danger-light);color:var(--danger);}
+.status-badge::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;}
+.theme-toggle-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);box-shadow:var(--shadow-sm);}
+.theme-toggle-btn:hover{color:var(--primary);border-color:var(--primary);transform:scale(1.1);}
+
+.container{max-width:1000px;margin:24px auto;padding:0 20px;}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:16px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:10px 20px;border:none;background:var(--card);border-radius:50px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-muted);box-shadow:var(--shadow-sm);transition:all 0.3s;display:flex;align-items:center;gap:8px;}
+.tab:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);color:var(--text);}
+.tab.active{background:var(--primary);color:#fff;box-shadow:var(--shadow-md);}
+
+.panel{display:none;background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-md);animation:fadeIn 0.4s ease;border: 1px solid var(--border);}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+h2{font-size:22px;font-weight:800;margin-bottom:20px;color:var(--text);display:flex;align-items:center;gap:10px;}
+h2 i{color:var(--primary);}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.stat{background:var(--bg);border-radius:var(--radius);padding:20px;border:1px solid var(--border);position:relative;overflow:hidden;transition:all 0.3s;}
+.stat:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--primary);}
+.stat-num{font-size:32px;font-weight:800;color:var(--primary);margin-bottom:4px;}
+.stat-label{font-size:13px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.stat-icon{position:absolute;right:16px;top:16px;font-size:36px;color:var(--primary);opacity:0.15;}
+
+.kategori-header{margin:24px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:10px;}
+.kategori-header h3{font-size:18px;font-weight:800;color:var(--text);margin:0;}
+.kategori-header i{color:var(--primary);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:all 0.3s;display:flex;flex-direction:column; cursor: pointer;}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--primary);}
+.card-img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#e2e8f0;}
+.card-title{font-weight:700;font-size:16px;margin-bottom:6px;color:var(--text);}
+.card-meta{font-size:13px;color:var(--text-muted);margin-bottom:12px;display:flex;gap:10px;}
+.stok{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding-top:12px;border-top:1px dashed var(--border);font-weight:600;color:var(--text);margin-top:auto;}
+.stok-ok{color:var(--primary);}.stok-warn{color:var(--warn);}.stok-no{color:var(--danger);}
+
+.portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+.portfolio-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.3s;}
+.portfolio-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.portfolio-img{width:100%;height:200px;object-fit:cover;background:#e2e8f0;}
+.portfolio-content{padding:20px;}
+.portfolio-title{font-size:18px;font-weight:800;margin-bottom:8px;color:var(--text);}
+.portfolio-desc{font-size:14px;color:var(--text-muted);}
+
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+@media(max-width:600px){form .row{grid-template-columns:1fr;}}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text);}
+input,textarea{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:12px;font-size:14px;font-family:inherit;background:var(--bg);color:var(--text);transition:all 0.3s;}
+input:focus,textarea:focus{outline:none;border-color:var(--primary);background:var(--card);box-shadow:0 0 0 4px var(--primary-light);}
+
+.select-box{border: 2px dashed var(--primary); padding: 11px 16px; border-radius: 12px; cursor: pointer; background: var(--bg); transition: var(--transition); display: flex; align-items: center; gap: 10px;}
+.select-box:hover{background: var(--primary-light); border-style: solid;}
+.select-box i.fa-hand-pointer{font-size: 18px; color: var(--primary);}
+.select-box span{font-weight: 500; color: var(--text-muted); font-size: 14px;}
+.select-box span.selected{font-weight: 700; color: var(--text);}
+
+button.btn{background:var(--primary);color:#fff;border:none;padding:12px 24px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:700;transition:all 0.3s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+button.btn:hover{background:var(--primary-hover);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+button.btn:disabled{background:var(--text-muted);cursor:not-allowed;transform:none;}
+button.btn-sec{background:var(--bg);color:var(--text);border:1px solid var(--border);}
+button.btn-sec:hover{background:var(--border);color:var(--text);}
+button.btn-danger{background:var(--danger-light);color:var(--danger);}
+button.btn-danger:hover{background:var(--danger);color:#fff;}
+button.btn-wa{background:#25D366;color:#fff;}
+button.btn-wa:hover{background:#1da851;color:#fff;}
+button.btn-sm{padding:8px 14px;font-size:13px;border-radius:8px;}
+
+table{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:16px;font-size:14px;}
+th,td{padding:14px 16px;text-align:left;vertical-align:middle;}
+th{background:var(--bg);font-weight:700;color:var(--text-muted);font-size:12px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--border);}
+th:first-child{border-top-left-radius:12px;border-bottom-left-radius:12px;}
+th:last-child{border-top-right-radius:12px;border-bottom-right-radius:12px;}
+td{border-bottom:1px solid var(--border);color:var(--text);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg);}
+
+.badge{display:inline-block;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:700;}
+.badge-MENUNGGU{background:var(--warn-light);color:var(--warn);}
+.badge-DIPINJAM{background:var(--info-light);color:var(--info);}
+.badge-DIKEMBALIKAN{background:rgba(16, 185, 129, 0.15);color:#10b981;}
+.badge-DITOLAK{background:var(--danger-light);color:var(--danger);}
+.actions{display:flex;gap:8px;flex-wrap:wrap;}
+.empty{text-align:center;padding:40px 20px;color:var(--text-muted);}
+.empty i{font-size:48px;margin-bottom:16px;color:var(--border);}
+.banner{padding:16px;border-radius:12px;margin-bottom:24px;font-size:14px;display:flex;align-items:flex-start;gap:12px;font-weight:500;border: 1px solid transparent;}
+.banner-info{background:var(--info-light);color:var(--info);border-color: rgba(59, 130, 246, 0.3);}
+.banner-ok{background:var(--primary-light);color:var(--primary);border-color: rgba(59, 130, 246, 0.3);}
+.pin-input{max-width:160px;letter-spacing:8px;text-align:center;font-size:24px;font-weight:800;padding:12px;}
+.sub-tabs{display:flex;gap:12px;margin-bottom:24px;border-bottom:2px solid var(--border);padding-bottom:12px;overflow-x:auto;}
+.sub-tab{padding:8px 16px;cursor:pointer;font-weight:700;color:var(--text-muted);border-radius:8px;transition:all 0.3s;white-space:nowrap;}
+.sub-tab.active{background:var(--primary-light);color:var(--primary);}
+.sub-tab:hover:not(.active){background:var(--bg);}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);color:var(--text);padding:14px 24px;border-radius:50px;font-size:14px;font-weight:600;z-index:9999;opacity:0;transition:all 0.3s;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;border: 1px solid var(--border);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{background:var(--primary); color:#fff; border:none;}
+.toast.err{background:var(--danger); color:#fff; border:none;}
+.modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background-color:var(--modal-overlay);backdrop-filter:blur(4px);align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;}
+.modal.show{display:flex;opacity:1;}
+.modal-content{background:var(--card);border: 1px solid var(--border);border-radius:var(--radius);width:90%;max-width:800px;max-height:85vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:scale(0.95);transition:transform 0.3s;}
+.modal.show .modal-content{transform:scale(1);}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-header h3{font-size:18px;font-weight:800;color:var(--text);}
+.close-modal{color:var(--text-muted);font-size:28px;font-weight:bold;cursor:pointer;transition:all 0.3s;}
+.close-modal:hover{color:var(--danger);}
+.modal-body{padding:24px;overflow-y:auto;}
+.modal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.modal-card{border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all 0.3s;background:var(--bg);position:relative;text-align:center;}
+.modal-card:hover{border-color:var(--primary);box-shadow:var(--shadow-md);background:var(--card);}
+.modal-card.disabled{opacity:0.5;cursor:not-allowed;background:var(--bg);}
+.modal-card .m-img{width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#e2e8f0;}
+.modal-card .m-title{font-weight:700;font-size:15px;margin-bottom:8px;color:var(--text);}
+.modal-card .m-kat{font-size:12px;color:var(--text-muted);margin-bottom:12px;}
+.modal-card .m-stok{font-size:14px;font-weight:800;padding:6px;border-radius:8px;background:var(--primary-light);color:var(--primary);}
+.modal-card.disabled .m-stok{background:var(--danger-light);color:var(--danger);}
+
+.detail-img{width:100%;height:250px;object-fit:cover;border-radius:12px;margin-bottom:20px;background:#e2e8f0;}
+.detail-info{margin-bottom:20px;}
+.detail-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--border);}
+.detail-row:last-child{border-bottom:none;}
+.detail-label{color:var(--text-muted);font-size:14px;font-weight:500;}
+.detail-value{color:var(--text);font-size:14px;font-weight:700;}
+.detail-desc-box{background:var(--bg);padding:16px;border-radius:12px;font-size:14px;color:var(--text-muted);margin-bottom:24px;border:1px solid var(--border);}
+
+footer{background:var(--card);border-top:1px solid var(--border);padding:50px 20px 20px;margin-top:60px;}
+.footer-inner{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:40px;margin-bottom:40px;}
+.footer-col h4{font-size:16px;font-weight:800;color:var(--text);margin-bottom:20px;text-transform:uppercase;letter-spacing:1px;}
+.footer-col p{font-size:14px;color:var(--text-muted);margin-bottom:12px;line-height:1.8;}
+.footer-col a.contact-link{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-muted);text-decoration:none;margin-bottom:12px;transition:var(--transition);}
+.footer-col a.contact-link:hover{color:var(--primary);transform:translateX(5px);}
+.footer-col a.contact-link i{font-size:18px;color:var(--primary);width:24px;text-align:center;}
+.social-links{display:flex;gap:12px;margin-top:16px;}
+.social-links a{width:40px;height:40px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text);border:1px solid var(--border);transition:var(--transition);text-decoration:none;font-size:18px;}
+.social-links a:hover{background:var(--primary);color:#fff;border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow-sm);}
+.footer-bottom{text-align:center;padding-top:24px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+      HAQMEDIA_WEB
+    </div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button class="theme-toggle-btn" onclick="toggleTheme()" title="Ganti Mode Tampilan">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+      </button>
+      <div class="status-badge" id="connectionStatus">Online</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" data-tab="beranda"><i class="fa-solid fa-house"></i> Beranda</button>
+    <button class="tab" data-tab="portofolio"><i class="fa-solid fa-photo-film"></i> Portofolio</button>
+    <button class="tab" data-tab="barang"><i class="fa-solid fa-box"></i> Daftar Barang</button>
+    <button class="tab" data-tab="pinjam"><i class="fa-solid fa-file-signature"></i> Ajukan Pinjam</button>
+    <button class="tab" data-tab="daftar"><i class="fa-solid fa-list-check"></i> Peminjaman</button>
+    <button class="tab" data-tab="lacak"><i class="fa-solid fa-magnifying-glass"></i> Lacak</button>
+    <button class="tab" data-tab="admin"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+  </div>
+
+  <!-- BERANDA -->
+  <div class="panel active" id="panel-beranda">
+    <h2><i class="fa-solid fa-chart-pie"></i> Ringkasan Sistem</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px">Sistem peminjaman barang terpusat. Semua pengajuan dan pengembalian tercatat di sini.</p>
+    
+    <div class="stat-grid">
+      <div class="stat"><i class="fa-solid fa-boxes-stacked stat-icon"></i><div class="stat-num" id="statBarang">–</div><div class="stat-label">Jenis Barang</div></div>
+      <div class="stat"><i class="fa-solid fa-check-circle stat-icon"></i><div class="stat-num" id="statTersedia">–</div><div class="stat-label">Unit Tersedia</div></div>
+      <div class="stat"><i class="fa-solid fa-hand-holding stat-icon"></i><div class="stat-num" id="statAktif">–</div><div class="stat-label">Sedang Dipinjam</div></div>
+      <div class="stat"><i class="fa-solid fa-clock stat-icon"></i><div class="stat-num" id="statMenunggu">–</div><div class="stat-label">Menunggu ACC</div></div>
+    </div>
+    
+    <div class="banner banner-info"><i class="fa-solid fa-circle-info fa-lg"></i><div>Ingin meminjam barang? Silakan buka tab <b>Ajukan Pinjam</b>. Pantau status persetujuan di tab <b>Lacak</b>.</div></div>
+
+    <!-- CUPLIKAN PORTOFOLIO DI BERANDA -->
+    <div style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+        <h3 style="font-size: 18px; font-weight: 800; color: var(--text); margin: 0;">
+          <i class="fa-solid fa-photo-film" style="color: var(--primary); margin-right: 8px;"></i> Sorotan Media Asrama
+        </h3>
+        <a href="#" onclick="document.querySelector('[data-tab=\'portofolio\']').click(); return false;" style="font-size: 14px; font-weight: 700; color: var(--primary); text-decoration: none;">
+          Lihat Semua <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+      <div class="portfolio-grid" id="listPortofolioBeranda">
+        <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><br>Memuat portofolio...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTOFOLIO (Halaman Penuh) -->
+  <div class="panel" id="panel-portofolio">
+    <h2><i class="fa-solid fa-photo-film"></i> Portofolio Media Asrama</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px">Galeri kegiatan dan karya media dari asrama kami.</p>
+    <div class="portfolio-grid" id="listPortofolioFull">
+      <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><br>Memuat portofolio...</div>
+    </div>
+  </div>
+
+  <!-- BARANG -->
+  <div class="panel" id="panel-barang">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+      <h2 style="margin:0;"><i class="fa-solid fa-box-open"></i> Daftar Inventaris</h2>
+      <input type="search" id="searchBarang" placeholder="Cari nama barang..." style="max-width:300px; border-radius:50px;">
+    </div>
+    <p style="font-size: 13px; color: var(--primary); margin-bottom: 16px; font-weight: 600;"><i class="fa-solid fa-hand-pointer"></i> Klik pada kotak barang untuk melihat detail & foto.</p>
+    <div id="listBarang"></div>
+  </div>
+
+  <!-- AJUKAN -->
+  <div class="panel" id="panel-pinjam">
+    <h2><i class="fa-solid fa-file-signature"></i> Formulir Peminjaman</h2>
+    <form id="formPinjam">
+      <div class="row">
+        <div><label>Nama Peminjam</label><input name="nama" required placeholder="Masukkan nama lengkap"></div>
+        <div><label>Asrama / Kamar / Kelas</label><input name="asrama" required placeholder="Contoh: Asrama B - Kamar 12"></div>
+      </div>
+      <div class="row">
+        <div><label>No. HP / WhatsApp</label><input name="hp" required placeholder="08xxx" inputmode="tel"></div>
+        <div>
+          <label>Pilih Barang</label>
+          <input type="hidden" name="barangId" id="inputBarangId" required>
+          <div class="select-box" onclick="bukaModalBarang()">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span id="labelBarangTerpilih">Klik untuk memilih barang...</span>
+            <i class="fa-solid fa-chevron-down" style="margin-left: auto; font-size: 14px; color: var(--text-muted);"></i>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Jumlah Pinjam</label><input name="jumlah" type="number" min="1" value="1" required></div>
+        <div><label>Rencana Tanggal Kembali</label><input name="tglKembali" type="date" required></div>
+      </div>
+      <div style="margin-bottom:24px;"><label>Keperluan / Catatan (Opsional)</label><textarea name="catatan" rows="3" placeholder="Contoh: Untuk kegiatan lomba HUT RI"></textarea></div>
+      <button type="submit" class="btn" id="btnSubmitPinjam"><i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan</button>
+    </form>
+  </div>
+
+  <!-- SEMUA PEMINJAMAN -->
+  <div class="panel" id="panel-daftar">
+    <h2><i class="fa-solid fa-list-check"></i> Semua Riwayat Peminjaman</h2>
+    <div id="listPeminjaman" style="overflow-x:auto;"></div>
+  </div>
+
+  <!-- LACAK -->
+  <div class="panel" id="panel-lacak">
+    <h2><i class="fa-solid fa-magnifying-glass"></i> Lacak Status Peminjaman</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px">Masukkan nomor HP/WA yang kamu gunakan saat mengajukan pinjaman.</p>
+    <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
+      <input type="tel" id="inputLacakHp" placeholder="Contoh: 08123456789" style="max-width:300px;">
+      <button class="btn" id="btnLacak"><i class="fa-solid fa-search"></i> Cari Data</button>
+    </div>
+    <div id="hasilLacak"></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="panel" id="panel-admin">
+    <h2><i class="fa-solid fa-shield-halved"></i> Panel Petugas</h2>
+    <div id="adminLock">
+      <div class="banner banner-info"><i class="fa-solid fa-lock fa-lg"></i><div>Area terbatas. Silakan masukkan PIN keamanan untuk mengelola sistem.</div></div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <input type="password" id="inputPin" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••">
+        <button class="btn" id="btnLogin">Masuk</button>
+      </div>
+    </div>
+
+    <div id="adminArea" style="display:none">
+      <div class="banner banner-ok">
+        <i class="fa-solid fa-circle-check fa-lg"></i>
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+          <span>Anda login sebagai Petugas.</span>
+          <button class="btn btn-sec btn-sm" id="btnLogout"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+        </div>
+      </div>
+      
+      <div class="sub-tabs">
+        <div class="sub-tab active" data-subtab="peminjaman"><i class="fa-solid fa-clipboard-list"></i> Antrean Aktif</div>
+        <div class="sub-tab" data-subtab="riwayat"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Selesai</div>
+        <div class="sub-tab" data-subtab="barang"><i class="fa-solid fa-boxes-packing"></i> Kelola Barang</div>
+        <div class="sub-tab" data-subtab="portofolio"><i class="fa-solid fa-photo-film"></i> Kelola Portofolio</div>
+      </div>
+
+      <div id="subtab-peminjaman"><div id="adminList" style="overflow-x:auto;"></div></div>
+      <div id="subtab-riwayat" style="display:none"><div id="adminRiwayatList" style="overflow-x:auto;"></div></div>
+
+      <div id="subtab-barang" style="display:none">
+        <div style="background:var(--bg);padding:24px;border-radius:var(--radius);margin-bottom:24px;border:1px solid var(--border);">
+          <h3 style="margin-top:0;margin-bottom:16px;" id="formBarangTitle"><i class="fa-solid fa-plus-circle"></i> Tambah Barang Baru</h3>
+          <form id="formBarang">
+            <input type="hidden" id="editIdBarang">
+            <div class="row">
+              <div><label>Nama Barang</label><input id="inNamaBarang" required placeholder="Contoh: Tenda 4 Orang"></div>
+              <div><label>Kategori</label><input id="inKategoriBarang" placeholder="Contoh: Kemah / Elektronik"></div>
+            </div>
+            <div class="row">
+              <div><label>Total Unit</label><input id="inTotalBarang" type="number" min="1" required></div>
+              <div><label>Kondisi</label><input id="inKondisiBarang" value="Baik"></div>
+            </div>
+            <div class="row">
+              <div style="grid-column: 1 / -1;">
+                <label>Link Foto Barang (Opsional)</label>
+                <input id="inFotoBarang" placeholder="https://contoh.com/foto.jpg">
+              </div>
+            </div>
+            <div style="margin-bottom:16px;"><label>Keterangan Tambahan</label><input id="inKetBarang" placeholder="Opsional"></div>
+            <div style="display:flex;gap:12px;">
+              <button type="submit" class="btn" id="btnSubmitBarang"><i class="fa-solid fa-floppy-disk"></i> Simpan Barang</button>
+              <button type="button" class="btn btn-sec" id="btnBatalEdit" style="display:none;">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+        <div id="adminListBarang" style="overflow-x:auto;"></div>
+      </div>
+
+      <!-- KELOLA PORTOFOLIO -->
+      <div id="subtab-portofolio" style="display:none">
+        <div style="background:var(--bg);padding:24px;border-radius:var(--radius);margin-bottom:24px;border:1px solid var(--border);">
+          <h3 style="margin-top:0;margin-bottom:16px;"><i class="fa-solid fa-plus-circle"></i> Tambah Portofolio Baru</h3>
+          <form id="formPortofolio">
+            <div class="row">
+              <div><label>Judul Kegiatan/Karya</label><input id="inJudulPortofolio" required placeholder="Contoh: Dokumentasi HUT RI"></div>
+              <div><label>Link Foto (URL)</label><input id="inFotoPortofolio" required placeholder="https://contoh.com/foto.jpg"></div>
+            </div>
+            <div style="margin-bottom:16px;"><label>Deskripsi Singkat</label><textarea id="inDescPortofolio" rows="2" placeholder="Keterangan foto..."></textarea></div>
+            <button type="submit" class="btn" id="btnSubmitPortofolio"><i class="fa-solid fa-floppy-disk"></i> Simpan Portofolio</button>
+          </form>
+        </div>
+        <div id="adminListPortofolio" style="overflow-x:auto;"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>HAQMEDIA_WEB</h4>
+      <p>Sistem peminjaman barang terpusat untuk memudahkan pengelolaan inventaris dan media asrama dengan rapi dan modern.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Hubungi Kami</h4>
+      <a href="https://wa.me/6281234567890" target="_blank" class="contact-link"><i class="fa-brands fa-whatsapp"></i> +62 812-3456-7890 (Admin)</a>
+      <a href="mailto:admin@haqmedia.com" class="contact-link"><i class="fa-solid fa-envelope"></i> admin@haqmedia.com</a>
+      <a href="#" target="_blank" class="contact-link"><i class="fa-solid fa-location-dot"></i> Jl. Ponpes No. 123, Indonesia</a>
+    </div>
+    <div class="footer-col">
+      <h4>Ikuti Kami</h4>
+      <p>Dapatkan info kegiatan dan update terbaru dari media asrama kami.</p>
+      <div class="social-links">
+        <a href="#" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" target="_blank" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="#" target="_blank" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    &copy; 2026 SIPINJAM — HAQMEDIA_WEB. All Rights Reserved.
+  </div>
+</footer>
+
+<!-- MODAL 1: KATALOG BARANG (Untuk Pilih) -->
+<div id="modalPilihBarang" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-box-open"></i> Katalog Barang</h3>
+      <span class="close-modal" onclick="tutupModalBarang()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-muted); margin-bottom:16px; font-size:14px;">Klik pada barang untuk melihat detail dan memilihnya.</p>
+      <div class="modal-grid" id="modalBarangList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: DETAIL BARANG (Info & Foto) -->
+<div id="modalDetailBarang" class="modal">
+  <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-circle-info"></i> Informasi Barang</h3>
+      <span class="close-modal" onclick="tutupDetailBarang()">&times;</span>
+    </div>
+    <div class="modal-body" id="detailBarangBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ LOGIKA TEMA ============
+function toggleTheme() {
+  const body = document.body;
+  body.classList.toggle('dark-mode');
+  const isDark = body.classList.contains('dark-mode');
+  localStorage.setItem('sipinjam_theme', isDark ? 'dark' : 'light');
+  updateThemeIcon(isDark);
+}
+function updateThemeIcon(isDark) {
+  const icon = document.getElementById('themeIcon');
+  icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+const savedTheme = localStorage.getItem('sipinjam_theme');
+if (savedTheme === 'dark') { document.body.classList.add('dark-mode'); updateThemeIcon(true); } 
+else { updateThemeIcon(false); }
+
+// ============ KONFIGURASI ============
+const API_URL = "https://script.google.com/macros/s/AKfycbytAmVA1RCxIREdBtYfdbwOODfOlFIHhN7jF55yIs4mzNpw7KCs7zrMgencgaLNnzwm/exec"; // <--- GANTI URL DISINI
+const ADMIN_PIN = "1234"; 
+const WA_ADMIN = "628132255848"; // <--- GANTI NOMOR WA KAMU DISINI
+const CACHE_KEY = "sipinjam_cache_v2";
+
+// ============ STATE ============
+let state = { barang: [], peminjaman: [], portofolio: [], isAdmin: false, online: navigator.onLine };
+
+// ============ UTIL ============
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = v => { if(!v) return "-"; const d = new Date(v); return isNaN(d) ? v : d.toLocaleDateString("id-ID", {day:"2-digit", month:"short", year:"numeric"}); };
+
+function toast(msg, type="") {
+  const t = $("#toast"); 
+  t.innerHTML = (type === 'ok' ? '<i class="fa-solid fa-circle-check"></i>' : type === 'err' ? '<i class="fa-solid fa-circle-exclamation"></i>' : '') + msg;
+  t.className = "toast show " + type;
+  setTimeout(() => t.className = "toast", 3000);
+}
+function setOnline(on) {
+  state.online = on; const el = $("#connectionStatus");
+  el.innerHTML = on ? "Online" : "Offline"; el.className = "status-badge " + (on ? "" : "offline");
+}
+function openWA(nomor, pesan) {
+  let hp = String(nomor).replace(/\D/g, '');
+  if (hp.startsWith('0')) hp = '62' + hp.substring(1);
+  window.open(`https://wa.me/${hp}?text=${encodeURIComponent(pesan)}`, '_blank');
+}
+
+// ============ API & CACHE ============
+function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ barang: state.barang, peminjaman: state.peminjaman, portofolio: state.portofolio })); } catch(e){} }
+function loadCache() {
+  try { const raw = localStorage.getItem(CACHE_KEY); if (!raw) return false;
+    const d = JSON.parse(raw); state.barang = d.barang || []; state.peminjaman = d.peminjaman || []; state.portofolio = d.portofolio || []; return true;
+  } catch(e) { return false; }
+}
+async function api(action, payload = {}) {
+  if (!API_URL || API_URL.includes("PASTE_URL")) throw new Error("API_URL belum diisi");
+  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, payload }) });
+  const json = await res.json(); if (!json.ok) throw new Error(json.message || "Gagal"); return json;
+}
+async function fetchData() {
+  try {
+    const [b, p, port] = await Promise.all([api("getBarang"), api("getPeminjaman"), api("getPortofolio")]);
+    state.barang = b.data; state.peminjaman = p.data; state.portofolio = port.data;
+    saveCache(); setOnline(true); renderAll();
+  } catch(e) {
+    console.error(e); setOnline(false);
+    if (loadCache()) { renderAll(); } else { toast("Gagal memuat data", "err"); }
+  }
+}
+
+// ============ RENDER UMUM ============
+function renderAll() {
+  $("#statBarang").textContent = state.barang.length;
+  $("#statTersedia").textContent = state.barang.reduce((s,b)=>s+(Number(b.tersedia)||0),0);
+  $("#statAktif").textContent = state.peminjaman.filter(p=>p.status==="DIPINJAM").length;
+  $("#statMenunggu").textContent = state.peminjaman.filter(p=>p.status==="MENUNGGU").length;
+  
+  renderBarang();
+  renderModalBarang(); 
+  renderPeminjamanList();
+  renderPortofolio();
+  if (state.isAdmin) { renderAdminPeminjaman(); renderAdminRiwayat(); renderAdminBarang(); renderAdminPortofolio(); }
+}
+
+// ============ RENDER PORTOFOLIO ============
+function renderPortofolio() {
+  const list = state.portofolio || [];
+  
+  const html = list.length ? list.map(p => `
+    <div class="portfolio-card">
+      <img src="${esc(p.foto)}" class="portfolio-img" alt="${esc(p.judul)}" onerror="this.src='https://via.placeholder.com/600x400?text=No+Image'">
+      <div class="portfolio-content">
+        <div class="portfolio-title">${esc(p.judul)}</div>
+        <div class="portfolio-desc">${esc(p.deskripsi)}</div>
+      </div>
+    </div>
+  `).join("") : `<div class="empty"><i class="fa-solid fa-photo-film"></i><br>Belum ada portofolio.</div>`;
+
+  // Render di Beranda (maksimal 3)
+  $("#listPortofolioBeranda").innerHTML = list.length ? list.slice(0,3).map(p => `
+    <div class="portfolio-card">
+      <img src="${esc(p.foto)}" class="portfolio-img" alt="${esc(p.judul)}" onerror="this.src='https://via.placeholder.com/600x400?text=No+Image'">
+      <div class="portfolio-content">
+        <div class="portfolio-title">${esc(p.judul)}</div>
+        <div class="portfolio-desc">${esc(p.deskripsi)}</div>
+      </div>
+    </div>
+  `).join("") : `<div class="empty">Belum ada sorotan.</div>`;
+
+  // Render di Tab Portofolio
+  $("#listPortofolioFull").innerHTML = html;
+}
+
+// ============ RENDER DAFTAR BARANG ============
+function renderBarang() {
+  const filter = $("#searchBarang").value.toLowerCase();
+  const list = state.barang.filter(b => !filter || (b.nama+" "+b.kategori).toLowerCase().includes(filter));
+  
+  if(!list.length) {
+    $("#listBarang").innerHTML = `<div class="empty"><i class="fa-solid fa-box-open"></i><br>Barang tidak ditemukan.</div>`;
+    return;
+  }
+
+  const grouped = {};
+  list.forEach(b => {
+    const kat = b.kategori && b.kategori.trim() !== '' ? b.kategori : 'Lainnya / Tanpa Kategori';
+    if (!grouped[kat]) grouped[kat] = [];
+    grouped[kat].push(b);
+  });
+
+  let html = '';
+  Object.keys(grouped).sort().forEach(kat => {
+    html += `<div class="kategori-header"><i class="fa-solid fa-folder-open"></i> <h3>${esc(kat)}</h3></div>`;
+    html += `<div class="grid">`;
+    html += grouped[kat].map(b => {
+      const t = Number(b.tersedia)||0;
+      const cls = t === 0 ? "stok-no" : t <= 2 ? "stok-warn" : "stok-ok";
+      const imgHtml = b.foto ? `<img src="${esc(b.foto)}" class="card-img" alt="${esc(b.nama)}" onerror="this.style.display='none'">` : '';
+      
+      return `<div class="card" onclick="bukaDetailBarang('${b.id}')">
+        ${imgHtml}
+        <div class="card-title">${esc(b.nama)}</div>
+        <div class="card-meta"><span><i class="fa-solid fa-star"></i> ${esc(b.kondisi||"-")}</span></div>
+        <div class="stok"><span>Tersedia</span><span class="${cls}">${t} / ${b.total||0}</span></div>
+      </div>`;
+    }).join("");
+    html += `</div>`;
+  });
+
+  $("#listBarang").innerHTML = html;
+}
+
+// ============ LOGIKA MODAL 1: KATALOG (PILIH BARANG) ============
+function renderModalBarang() {
+  const grouped = {};
+  state.barang.forEach(b => {
+    const kat = b.kategori && b.kategori.trim() !== '' ? b.kategori : 'Lainnya / Tanpa Kategori';
+    if (!grouped[kat]) grouped[kat] = [];
+    grouped[kat].push(b);
+  });
+
+  let html = '';
+  Object.keys(grouped).sort().forEach(kat => {
+    const items = grouped[kat].sort((a,b) => a.nama.localeCompare(b.nama));
+
+    html += `<div style="grid-column: 1 / -1; margin-top: 15px; margin-bottom: 5px; border-bottom: 2px solid var(--border); padding-bottom: 5px;">
+              <h4 style="font-size: 15px; color: var(--primary); font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-folder-open"></i> ${esc(kat)}
+              </h4>
+            </div>`;
+
+    html += items.map(b => {
+      const t = Number(b.tersedia) || 0;
+      const disabled = t === 0;
+      const onclickStr = disabled ? '' : `onclick="bukaDetailBarang('${b.id}', true)"`; 
+      const imgHtml = b.foto ? `<img src="${esc(b.foto)}" class="m-img" alt="${esc(b.nama)}" onerror="this.style.display='none'">` : '';
+      return `<div class="modal-card ${disabled?'disabled':''}" ${onclickStr}>
+        ${imgHtml}
+        <div class="m-title">${esc(b.nama)}</div>
+        <div class="m-kat">${esc(b.kondisi||"Baik")}</div>
+        <div class="m-stok">${disabled ? 'Habis' : 'Sisa: ' + t}</div>
+      </div>`;
+    }).join("");
+  });
+
+  $("#modalBarangList").innerHTML = html;
+}
+
+function bukaModalBarang() { $("#modalPilihBarang").classList.add("show"); }
+function tutupModalBarang() { $("#modalPilihBarang").classList.remove("show"); }
+
+// ============ LOGIKA MODAL 2: DETAIL BARANG ============
+function bukaDetailBarang(id, dariKatalog = false) {
+  const b = state.barang.find(x => x.id === id);
+  if(!b) return;
+
+  const t = Number(b.tersedia) || 0;
+  const statusStok = t === 0 ? '<span style="color:var(--danger)">Habis</span>' : `<span style="color:var(--primary)">${t} Unit</span>`;
+  const imgHtml = b.foto ? `<img src="${esc(b.foto)}" class="detail-img" alt="${esc(b.nama)}" onerror="this.style.display='none'">` : 
+    `<div class="detail-img" style="display:flex; align-items:center; justify-content:center; color:var(--text-muted);"><i class="fa-solid fa-image" style="font-size:48px;"></i> <span style="margin-left:10px;">Tidak ada foto</span></div>`;
+
+  let tombolAksi = '';
+  if (t > 0) {
+    tombolAksi = `<button class="btn" onclick="pilihDariDetail('${b.id}', '${esc(b.nama)}')"><i class="fa-solid fa-check"></i> Pilih & Pinjam Ini</button>`;
+  }
+
+  const html = `
+    ${imgHtml}
+    <div class="detail-info">
+      <div class="detail-row"><span class="detail-label">Nama Barang</span><span class="detail-value">${esc(b.nama)}</span></div>
+      <div class="detail-row"><span class="detail-label">Kategori</span><span class="detail-value">${esc(b.kategori || '-')}</span></div>
+      <div class="detail-row"><span class="detail-label">Kondisi</span><span class="detail-value">${esc(b.kondisi || '-')}</span></div>
+      <div class="detail-row"><span class="detail-label">Total Unit</span><span class="detail-value">${b.total} Unit</span></div>
+      <div class="detail-row"><span class="detail-label">Stok Tersedia</span><span class="detail-value">${statusStok}</span></div>
+    </div>
+    <div style="font-weight:700; margin-bottom:8px; color:var(--text); font-size:14px;">Keterangan:</div>
+    <div class="detail-desc-box">${esc(b.keterangan || 'Tidak ada keterangan tambahan untuk barang ini.')}</div>
+    <div style="display:flex; gap:12px; justify-content:flex-end;">
+      <button class="btn btn-sec" onclick="tutupDetailBarang()">Tutup</button>
+      ${tombolAksi}
+    </div>
+  `;
+  $("#detailBarangBody").innerHTML = html;
+  
+  if (dariKatalog) tutupModalBarang();
+
+  $("#modalDetailBarang").classList.add("show");
+}
+
+function tutupDetailBarang() {
+  $("#modalDetailBarang").classList.remove("show");
+}
+
+function pilihDariDetail(id, nama) {
+  $("#inputBarangId").value = id;
+  const label = $("#labelBarangTerpilih");
+  label.textContent = nama;
+  label.classList.add("selected");
+  
+  tutupDetailBarang();
+  
+  document.querySelector('[data-tab="pinjam"]').click();
+  toast("Barang berhasil dipilih!", "ok");
+}
+
+window.bukaModalBarang = bukaModalBarang;
+window.tutupModalBarang = tutupModalBarang;
+window.bukaDetailBarang = bukaDetailBarang;
+window.tutupDetailBarang = tutupDetailBarang;
+window.pilihDariDetail = pilihDariDetail;
+
+window.onclick = function(event) {
+  const modalKat = $("#modalPilihBarang");
+  if (event.target == modalKat) { tutupModalBarang(); }
+  
+  const modalDet = $("#modalDetailBarang");
+  if (event.target == modalDet) { tutupDetailBarang(); }
+}
+
+// ============ RENDER PEMINJAMAN ============
+function renderPeminjamanList() {
+  const list = state.peminjaman.sort((a,b)=> (b.timestamp||"").localeCompare(a.timestamp||""));
+  $("#listPeminjaman").innerHTML = !list.length ? `<div class="empty"><i class="fa-solid fa-folder-open"></i><br>Belum ada riwayat.</div>` : `<table>
+    <thead><tr><th>Tanggal</th><th>Peminjam</th><th>Barang</th><th>Status</th></tr></thead>
+    <tbody>${list.map(p=>`<tr>
+      <td>${fmtDate(p.timestamp)}</td>
+      <td><b>${esc(p.nama)}</b><br><small style="color:var(--text-muted)">${esc(p.asrama)}</small></td>
+      <td>${esc(p.namaBarang)} <span style="color:var(--text-muted)">(${esc(p.jumlah)})</span></td>
+      <td><span class="badge badge-${p.status}">${p.status}</span></td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+// ============ LACAK ============
+$("#btnLacak").addEventListener("click", () => {
+  const hp = $("#inputLacakHp").value.replace(/\D/g, '');
+  if (!hp) return toast("Masukkan nomor HP", "err");
+  const hasil = state.peminjaman.filter(p => String(p.hp).replace(/\D/g, '').includes(hp));
+  $("#hasilLacak").innerHTML = !hasil.length ? `<div class="empty"><i class="fa-solid fa-circle-xmark"></i><br>Tidak ada riwayat dengan nomor tersebut.</div>` : `<table>
+    <thead><tr><th>Barang</th><th>Jml</th><th>Tgl Pinjam</th><th>Status</th></tr></thead>
+    <tbody>${hasil.map(p=>`<tr>
+      <td>${esc(p.namaBarang)}</td><td>${esc(p.jumlah)}</td><td>${fmtDate(p.timestamp)}</td>
+      <td><span class="badge badge-${p.status}">${p.status}</span></td>
+    </tr>`).join("")}</tbody></table>`;
+});
+
+// ============ ADMIN LOGIN & SUBTABS ============
+$("#btnLogin").addEventListener("click", () => {
+  if ($("#inputPin").value === ADMIN_PIN) {
+    state.isAdmin = true; $("#adminLock").style.display="none"; $("#adminArea").style.display="block";
+    renderAdminPeminjaman(); renderAdminRiwayat(); renderAdminBarang(); renderAdminPortofolio(); toast("Login berhasil", "ok");
+  } else toast("PIN salah", "err");
+});
+$("#btnLogout").addEventListener("click", () => { state.isAdmin=false; $("#inputPin").value=""; $("#adminLock").style.display="block"; $("#adminArea").style.display="none"; });
+
+$$(".sub-tab").forEach(t => t.addEventListener("click", () => {
+  $$(".sub-tab").forEach(x => x.classList.remove("active")); t.classList.add("active");
+  $("#subtab-peminjaman").style.display = t.dataset.subtab === "peminjaman" ? "block" : "none";
+  $("#subtab-riwayat").style.display = t.dataset.subtab === "riwayat" ? "block" : "none";
+  $("#subtab-barang").style.display = t.dataset.subtab === "barang" ? "block" : "none";
+  $("#subtab-portofolio").style.display = t.dataset.subtab === "portofolio" ? "block" : "none"; // BARU
+}));
+
+// ============ ADMIN PEMINJAMAN AKTIF ============
+function renderAdminPeminjaman() {
+  const list = state.peminjaman.filter(p => p.status === "MENUNGGU" || p.status === "DIPINJAM").sort((a,b)=> (a.timestamp||"").localeCompare(b.timestamp||""));
+  $("#adminList").innerHTML = !list.length ? `<div class="empty"><i class="fa-solid fa-check-double"></i><br>Tidak ada antrean persetujuan.</div>` : `<table>
+    <thead><tr><th>Peminjam</th><th>Barang</th><th>Status</th><th>Aksi Petugas</th></tr></thead>
+    <tbody>${list.map(p=>`<tr>
+      <td><b>${esc(p.nama)}</b><br><small style="color:var(--text-muted)"><i class="fa-brands fa-whatsapp"></i> ${esc(p.hp)}</small></td>
+      <td>${esc(p.namaBarang)} <span style="color:var(--text-muted)">(${esc(p.jumlah)})</span></td>
+      <td><span class="badge badge-${p.status}">${p.status}</span></td>
+      <td><div class="actions">
+        ${p.status==="MENUNGGU" ? `<button class="btn btn-sm" onclick="aksiAdmin('setujui','${p.id}')"><i class="fa-solid fa-check"></i> ACC</button>
+          <button class="btn btn-danger btn-sm" onclick="aksiAdmin('tolak','${p.id}')"><i class="fa-solid fa-xmark"></i></button>` : ""}
+        ${p.status==="DIPINJAM" ? `<button class="btn btn-sm" onclick="aksiAdmin('kembalikan','${p.id}')"><i class="fa-solid fa-rotate-left"></i> Kembali</button>` : ""}
+        <button class="btn btn-wa btn-sm" onclick="waPeminjam('${esc(p.hp)}','${esc(p.nama)}','${esc(p.namaBarang)}','${p.status}')"><i class="fa-brands fa-whatsapp"></i> Chat</button>
+      </div></td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+async function aksiAdmin(action, id) {
+  if (!confirm("Yakin ingin memproses ini?")) return;
+  const map = { setujui: "setujuiPeminjaman", tolak: "tolakPeminjaman", kembalikan: "kembalikan" };
+  try { await api(map[action], { id }); toast("Berhasil", "ok"); fetchData(); } catch(e) { toast("Gagal: "+e.message, "err"); }
+}
+window.aksiAdmin = aksiAdmin;
+
+function waPeminjam(hp, nama, barang, status) {
+  let pesan = "";
+  if (status === "MENUNGGU") pesan = `Halo Admin, saya ${nama} ingin menanyakan status pengajuan pinjam barang *${barang}*.`;
+  else if (status === "DIPINJAM") pesan = `Halo ${nama}, pengajuan pinjam *${barang}* kamu sudah *DISETUJUI*. Silakan ambil ke petugas.`;
+  else if (status === "DITOLAK") pesan = `Halo ${nama}, mohon maaf pengajuan pinjam *${barang}* belum bisa disetujui.`;
+  openWA(hp, pesan);
+}
+window.waPeminjam = waPeminjam;
+
+// ============ ADMIN RIWAYAT ============
+function renderAdminRiwayat() {
+  const list = state.peminjaman.filter(p => p.status === "DIKEMBALIKAN" || p.status === "DITOLAK").sort((a,b)=> (b.timestamp||"").localeCompare(a.timestamp||""));
+  $("#adminRiwayatList").innerHTML = !list.length ? `<div class="empty"><i class="fa-solid fa-folder-open"></i><br>Belum ada riwayat selesai.</div>` : `<table>
+    <thead><tr><th>Tanggal</th><th>Peminjam</th><th>Barang</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>${list.map(p=>`<tr>
+      <td>${fmtDate(p.timestamp)}</td>
+      <td><b>${esc(p.nama)}</b><br><small style="color:var(--text-muted)">${esc(p.hp)}</small></td>
+      <td>${esc(p.namaBarang)} <span style="color:var(--text-muted)">(${esc(p.jumlah)})</span></td>
+      <td><span class="badge badge-${p.status}">${p.status}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="hapusRiwayatAdmin('${p.id}')"><i class="fa-solid fa-trash"></i> Hapus</button></td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+async function hapusRiwayatAdmin(id) {
+  if (!confirm("Yakin ingin menghapus riwayat ini secara permanen?")) return;
+  try { await api("hapusPeminjaman", { id }); toast("Riwayat dihapus", "ok"); fetchData(); } catch(e) { toast("Gagal: "+e.message, "err"); }
+}
+window.hapusRiwayatAdmin = hapusRiwayatAdmin;
+
+// ============ ADMIN BARANG ============
+function renderAdminBarang() {
+  $("#adminListBarang").innerHTML = `<table>
+    <thead><tr><th>Nama Barang</th><th>Kategori</th><th>Total</th><th>Tersedia</th><th>Aksi</th></tr></thead>
+    <tbody>${state.barang.map(b=>`<tr>
+      <td><b>${esc(b.nama)}</b></td><td>${esc(b.kategori||"-")}</td><td>${b.total}</td><td>${b.tersedia}</td>
+      <td><div class="actions">
+        <button class="btn btn-sec btn-sm" onclick="editBarangForm('${b.id}')"><i class="fa-solid fa-pen"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="hapusBarangAdmin('${b.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div></td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+$("#formBarang").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = $("#editIdBarang").value;
+  const payload = {
+    id: id, nama: $("#inNamaBarang").value, kategori: $("#inKategoriBarang").value,
+    total: $("#inTotalBarang").value, kondisi: $("#inKondisiBarang").value, 
+    keterangan: $("#inKetBarang").value, foto: $("#inFotoBarang").value
+  };
+  try {
+    await api(id ? "editBarang" : "tambahBarang", payload);
+    toast("Data barang disimpan", "ok"); e.target.reset(); $("#editIdBarang").value = ""; 
+    $("#formBarangTitle").innerHTML = '<i class="fa-solid fa-plus-circle"></i> Tambah Barang Baru'; $("#btnBatalEdit").style.display="none";
+    fetchData();
+  } catch(err) { toast("Gagal: "+err.message, "err"); }
+});
+
+function editBarangForm(id) {
+  const b = state.barang.find(x => x.id === id); if (!b) return;
+  $("#editIdBarang").value = b.id; $("#inNamaBarang").value = b.nama; $("#inKategoriBarang").value = b.kategori;
+  $("#inTotalBarang").value = b.total; $("#inKondisiBarang").value = b.kondisi; $("#inKetBarang").value = b.keterangan;
+  $("#inFotoBarang").value = b.foto || '';
+  $("#formBarangTitle").innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit: ' + b.nama; $("#btnBatalEdit").style.display="inline-flex";
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+window.editBarangForm = editBarangForm;
+
+$("#btnBatalEdit").addEventListener("click", () => {
+  $("#formBarang").reset(); $("#editIdBarang").value=""; $("#formBarangTitle").innerHTML='<i class="fa-solid fa-plus-circle"></i> Tambah Barang Baru'; $("#btnBatalEdit").style.display="none";
+});
+
+async function hapusBarangAdmin(id) {
+  if (!confirm("Hapus barang ini? Riwayat peminjaman tidak akan terhapus.")) return;
+  try { await api("hapusBarang", { id }); toast("Barang dihapus", "ok"); fetchData(); } catch(e) { toast(e.message, "err"); }
+}
+window.hapusBarangAdmin = hapusBarangAdmin;
+
+// ============ ADMIN PORTOFOLIO ============
+function renderAdminPortofolio() {
+  $("#adminListPortofolio").innerHTML = !state.portofolio.length ? `<div class="empty">Belum ada data portofolio.</div>` : `<table>
+    <thead><tr><th>Judul</th><th>Deskripsi</th><th>Aksi</th></tr></thead>
+    <tbody>${state.portofolio.map(p=>`<tr>
+      <td><b>${esc(p.judul)}</b></td>
+      <td>${esc(p.deskripsi||"-")}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="hapusPortofolioAdmin('${p.id}')"><i class="fa-solid fa-trash"></i> Hapus</button></td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+$("#formPortofolio").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    judul: $("#inJudulPortofolio").value,
+    deskripsi: $("#inDescPortofolio").value,
+    foto: $("#inFotoPortofolio").value
+  };
+  try {
+    await api("tambahPortofolio", payload);
+    toast("Portofolio disimpan", "ok"); e.target.reset();
+    fetchData();
+  } catch(err) { toast("Gagal: "+err.message, "err"); }
+});
+
+async function hapusPortofolioAdmin(id) {
+  if (!confirm("Hapus portofolio ini?")) return;
+  try { await api("hapusPortofolio", { id }); toast("Portofolio dihapus", "ok"); fetchData(); } catch(e) { toast(e.message, "err"); }
+}
+window.hapusPortofolioAdmin = hapusPortofolioAdmin;
+
+// ============ FORM PENGAJUAN ============
+$("#formPinjam").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if(!$("#inputBarangId").value) { return toast("Silakan pilih barang terlebih dahulu!", "err"); }
+
+  const fd = new FormData(e.target); const payload = Object.fromEntries(fd);
+  const btn = $("#btnSubmitPinjam"); btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+  
+  try {
+    await api("ajukanPeminjaman", payload);
+    toast("Pengajuan berhasil dikirim!", "ok");
+    
+    e.target.reset();
+    $("#labelBarangTerpilih").textContent = "Klik untuk memilih barang...";
+    $("#labelBarangTerpilih").classList.remove("selected");
+
+    setTimeout(() => {
+      if (confirm("Pengajuan berhasil disimpan di sistem.\n\nApakah kamu ingin mengirim pesan pemberitahuan ke Petugas via WhatsApp?")) {
+        const pesan = `Halo Admin SIPINJAM, saya *${payload.nama}* (${payload.asrama}) baru saja mengajukan peminjaman barang. Mohon dicek ya. Terima kasih.`;
+        openWA(WA_ADMIN, pesan);
+      }
+    }, 500);
+    fetchData();
+  } catch(err) {
+    toast("Gagal: "+err.message, "err");
+  } finally { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan'; }
+});
+
+// ============ INIT NAVIGASI ============
+$$(".tab").forEach(t => t.addEventListener("click", () => {
+  $$(".tab").forEach(x => x.classList.remove("active")); $$(".panel").forEach(x => x.classList.remove("active"));
+  t.classList.add("active"); $("#panel-" + t.dataset.tab).classList.add("active");
+}));
+$("#searchBarang").addEventListener("input", renderBarang);
+
+(async function init() {
+  if (loadCache()) renderAll();
+  await fetchData();
+})();
+</script>
+</body>
+</html>
